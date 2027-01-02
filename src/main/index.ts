@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { app } from 'electron'
 import { openDatabase } from '../database'
+import { PrivacyStore } from '../database/privacy'
 import { SettingsStore } from '../database/settings'
 import { PrivacyManager } from '../privacy/privacy-manager'
 import { installMenu } from './browser/menu'
@@ -24,7 +25,8 @@ function start(): void {
   const privacy = new PrivacyManager(
     webSession,
     new SettingsStore(db),
-    join(userData, 'filters', 'engine.bin')
+    new PrivacyStore(db),
+    join(userData, 'filters')
   )
   const openWindow = (): void => void new ZypherWindow(webSession, privacy)
 
@@ -40,5 +42,8 @@ function start(): void {
     existing.focus()
   })
   app.on('window-all-closed', () => app.quit())
-  app.on('will-quit', () => db.close())
+  app.on('will-quit', () => {
+    privacy.stop()
+    db.close()
+  })
 }

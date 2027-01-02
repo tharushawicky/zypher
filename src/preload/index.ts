@@ -27,6 +27,10 @@ const api = {
   stop: (tabId: number) => invoke('nav:stop', { tabId }),
   home: (tabId: number) => invoke('nav:home', { tabId }),
   setBlocking: (enabled: boolean) => invoke('privacy:setEnabled', { enabled }),
+  setSiteBlocking: (site: string, enabled: boolean) =>
+    invoke('privacy:setSiteBlocking', { site, enabled }),
+  updateFilters: () => invoke('privacy:updateFilters'),
+  getBlockedHosts: (tabId: number) => invoke('privacy:getBlockedHosts', { tabId }),
   setContentBounds: (bounds: Payload<'layout:setContentBounds'>) =>
     invoke('layout:setContentBounds', bounds)
 }

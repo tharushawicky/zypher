@@ -5,7 +5,9 @@ import { DatabaseSync } from 'node:sqlite'
  * leaves existing users with a different schema from new ones.
  */
 const migrations: readonly string[] = [
-  `CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT`
+  `CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT`,
+  `CREATE TABLE blocked_daily (day TEXT PRIMARY KEY, ads INTEGER NOT NULL, trackers INTEGER NOT NULL) STRICT;
+   CREATE TABLE allowed_sites (site TEXT PRIMARY KEY) STRICT`
 ]
 
 export function openDatabase(path: string): DatabaseSync {

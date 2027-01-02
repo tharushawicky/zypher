@@ -20,6 +20,9 @@ export function registerIpc(privacy: PrivacyManager): void {
     'nav:stop': (w, { tabId }) => w.tabs.stop(tabId),
     'nav:home': (w, { tabId }) => w.tabs.home(tabId),
     'privacy:setEnabled': (_w, { enabled }) => privacy.setEnabled(enabled),
+    'privacy:setSiteBlocking': (_w, { site, enabled }) => privacy.setSiteBlocking(site, enabled),
+    'privacy:updateFilters': () => void privacy.updateFilters(),
+    'privacy:getBlockedHosts': (w, { tabId }) => w.tabs.blockedHosts(tabId),
     'layout:setContentBounds': (w, bounds) => w.tabs.setBounds(bounds)
   }
   for (const command of Object.keys(handlers) as Command[]) register(command, handlers[command])

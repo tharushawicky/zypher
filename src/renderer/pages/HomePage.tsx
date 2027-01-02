@@ -31,10 +31,10 @@ export function HomePage({ tabId, privacy }: { tabId: number; privacy: PrivacySt
 }
 
 function privacyMessage({ enabled, status }: PrivacyState): string {
-  if (!enabled) return 'Ad and tracker blocking is off. Use the shield to turn it on.'
+  if (!enabled) return 'Ad and tracker blocking is off. Open the shield to turn it on.'
   if (status === 'loading') return 'Loading filter lists. Ads are not blocked yet.'
   if (status === 'unavailable') {
-    return 'Filter lists could not be downloaded, so ads are not being blocked. Check your connection and restart Zypher.'
+    return 'Filter lists could not be downloaded, so ads are not being blocked. Zypher will keep trying.'
   }
   return 'Ads and trackers are being blocked.'
 }
