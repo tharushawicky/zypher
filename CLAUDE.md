@@ -60,9 +60,10 @@ If a task needs a change in someone else's area, make the smallest change that w
 
 ## Traps
 
-- **Nothing in React can appear on top of a web page.** Pages are native views above the UI. A menu or dialog that overlaps one will be hidden, so give it layout space or its own `WebContentsView`.
+- **Nothing in React can appear on top of a web page.** Pages are native views above the UI. A menu or dialog that overlaps one will be hidden, so give it layout space, as `PrivacyPanel` does, or its own `WebContentsView`.
 - **Electron keeps one `webRequest` listener per event per session.** The ad blocker uses `onBeforeRequest` and `onHeadersReceived` on the web session. Registering another silently replaces it.
 - **The ad blocker can only be enabled in one session.** It registers global IPC handlers, so enabling it in a second session (private browsing) throws. Solve this before adding one.
+- **Judge a request by its page, not its own address.** The site allowlist uses the top frame's URL. `webContents.getURL()` can already be the next page while the old one is still sending requests.
 - **Child views outlive their window.** `TabManager.dispose` closes them; keep that working.
 - **Automated runs look like a bot.** Google may show an "unusual traffic" page under Playwright. Tests must use the local test site, not real websites.
 

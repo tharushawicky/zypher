@@ -2,13 +2,14 @@
 
 A privacy-focused desktop browser for students and developers, built on Chromium with Electron, React and TypeScript.
 
-**Status: v0.1.0, early development.** Do not use it for banking or other sensitive accounts yet.
+**Status: v0.2.0, early development.** Do not use it for banking or other sensitive accounts yet.
 
 ## What works
 
 - Tabs, multiple windows, and popups that open as tabs
 - Address bar with Google search, back, forward, reload, stop and home
-- Basic ad and tracker blocking with EasyList and EasyPrivacy
+- Ad and tracker blocking with EasyList, EasyPrivacy and uBlock Origin's lists, updated daily
+- Privacy panel: what was blocked on this page, daily and all-time totals, and a switch for each site
 - Light and dark appearance, following Windows
 - Windows installer (not code signed, so Windows shows a warning)
 

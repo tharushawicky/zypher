@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { BrowserWindow, nativeTheme, type Session } from 'electron'
 import type { UiEvents } from '@shared/ipc'
 import type { BrowserState } from '@shared/types'
-import type { PrivacyManager } from '../../privacy/privacy-manager'
+import type { BlockedRequest, PrivacyManager } from '../../privacy/privacy-manager'
 import { TabManager } from '../tabs/tab-manager'
 
 const TITLE_BAR_HEIGHT = 40
@@ -62,7 +62,7 @@ export class ZypherWindow {
     ui.on('will-navigate', (event) => event.preventDefault())
     ui.setWindowOpenHandler(() => ({ action: 'deny' }))
 
-    const onBlocked = (webContentsId: number): void => this.tabs.recordBlocked(webContentsId)
+    const onBlocked = (request: BlockedRequest): void => this.tabs.recordBlocked(request)
     const onTheme = (): void => {
       this.window.setTitleBarOverlay({ ...chrome(), height: TITLE_BAR_HEIGHT })
       this.window.setBackgroundColor(chrome().color)

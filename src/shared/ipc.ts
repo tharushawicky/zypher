@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { BrowserState } from './types'
+import type { BlockedHost, BrowserState } from './types'
 
 /**
  * The one contract between the UI and the main process.
@@ -23,6 +23,14 @@ export const commandSchemas = {
   'nav:stop': tab,
   'nav:home': tab,
   'privacy:setEnabled': z.strictObject({ enabled: z.boolean() }),
+  /** Takes effect on a site's next page load. */
+  'privacy:setSiteBlocking': z.strictObject({
+    site: z.string().min(1).max(253),
+    enabled: z.boolean()
+  }),
+  'privacy:updateFilters': nothing,
+  /** What was blocked on the tab's current page, most blocked first. */
+  'privacy:getBlockedHosts': tab,
   /** Where the UI wants web content drawn, in window pixels. */
   'layout:setContentBounds': z.strictObject({
     x: pixels,
@@ -37,6 +45,7 @@ export type Payload<C extends Command> = z.infer<(typeof commandSchemas)[C]>
 
 export interface CommandResults {
   'state:get': BrowserState
+  'privacy:getBlockedHosts': BlockedHost[]
 }
 export type Result<C extends Command> = C extends keyof CommandResults ? CommandResults[C] : void
 

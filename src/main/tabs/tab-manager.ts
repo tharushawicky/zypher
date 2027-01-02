@@ -6,7 +6,8 @@ import {
   type WebContents,
   type WebPreferences
 } from 'electron'
-import type { TabError, TabState } from '@shared/types'
+import type { BlockedHost, TabError, TabState } from '@shared/types'
+import type { BlockedRequest } from '../../privacy/privacy-manager'
 import { isWebUrl, resolveAddress } from '../navigation/address'
 
 interface Tab {
@@ -17,13 +18,20 @@ interface Tab {
   url: string
   title: string
   favicon: string | null
-  blockedCount: number
+  /** Keyed by kind and host. */
+  blocked: Map<string, BlockedHost>
   error: TabError | null
 }
 
 const HOME_TITLE = 'New tab'
 const ERR_ABORTED = -3
 let nextTabId = 1
+
+function countBlocked(tab: Tab, kind: BlockedHost['kind']): number {
+  let total = 0
+  for (const entry of tab.blocked.values()) if (entry.kind === kind) total += entry.count
+  return total
+}
 
 /** Owns the tabs of one window. Web pages live in views layered over the UI's content area. */
 export class TabManager {
@@ -57,7 +65,10 @@ export class TabManager {
         // From home, "back" returns to the page that was open.
         canGoBack: tab.isHome ? !!contents : (history?.canGoBack() ?? false),
         canGoForward: !tab.isHome && (history?.canGoForward() ?? false),
-        blockedCount: tab.isHome ? 0 : tab.blockedCount,
+        blocked: {
+          ads: tab.isHome ? 0 : countBlocked(tab, 'ad'),
+          trackers: tab.isHome ? 0 : countBlocked(tab, 'tracker')
+        },
         error: tab.isHome ? null : tab.error
       }
     })
@@ -161,10 +172,19 @@ export class TabManager {
     this.layout()
   }
 
-  recordBlocked(webContentsId: number): void {
+  blockedHosts(id: number): BlockedHost[] {
+    const tab = this.find(id)
+    if (!tab || tab.isHome) return []
+    return [...tab.blocked.values()].sort((a, b) => b.count - a.count)
+  }
+
+  recordBlocked({ webContentsId, kind, host }: BlockedRequest): void {
     const tab = this.tabs.find((candidate) => candidate.view?.webContents?.id === webContentsId)
     if (!tab) return
-    tab.blockedCount++
+    const key = `${kind} ${host}`
+    const entry = tab.blocked.get(key)
+    if (entry) entry.count++
+    else tab.blocked.set(key, { host, kind, count: 1 })
     this.onChange()
   }
 
@@ -187,7 +207,7 @@ export class TabManager {
       url: '',
       title: '',
       favicon: null,
-      blockedCount: 0,
+      blocked: new Map(),
       error: null
     }
     this.tabs.push(tab)
@@ -269,7 +289,7 @@ export class TabManager {
     })
     contents.on('did-start-navigation', (event) => {
       if (!event.isMainFrame || event.isSameDocument) return
-      tab.blockedCount = 0
+      tab.blocked.clear()
       tab.error = null
       this.layout()
       update()

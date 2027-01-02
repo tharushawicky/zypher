@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { BrowserState } from '@shared/types'
+import { PrivacyPanel } from './components/PrivacyPanel'
 import { TabBar } from './components/TabBar'
 import { Toolbar } from './components/Toolbar'
 import { ErrorPage } from './pages/ErrorPage'
@@ -7,6 +8,7 @@ import { HomePage } from './pages/HomePage'
 
 export function App() {
   const state = useBrowserState()
+  const [privacyOpen, setPrivacyOpen] = useState(false)
   const contentRef = useContentBounds(state !== null)
   const tab = state?.tabs.find((candidate) => candidate.id === state.activeTabId)
   if (!state || !tab) return null
@@ -14,12 +16,23 @@ export function App() {
   return (
     <div className="flex h-full flex-col">
       <TabBar tabs={state.tabs} activeTabId={tab.id} />
-      <Toolbar key={tab.id} tab={tab} privacy={state.privacy} />
-      {/* Web pages are native views drawn over this element, so nothing here can overlap them. */}
-      <main ref={contentRef} className="min-h-0 flex-1 overflow-auto bg-surface">
-        {tab.isHome && <HomePage key={tab.id} tabId={tab.id} privacy={state.privacy} />}
-        {tab.error && <ErrorPage tab={tab} error={tab.error} />}
-      </main>
+      <Toolbar
+        key={tab.id}
+        tab={tab}
+        privacy={state.privacy}
+        privacyOpen={privacyOpen}
+        onTogglePrivacy={() => setPrivacyOpen(!privacyOpen)}
+      />
+      <div className="flex min-h-0 flex-1">
+        {/* Web pages are native views drawn over this element, so panels go beside it, never on top. */}
+        <main ref={contentRef} className="min-w-0 flex-1 overflow-auto bg-surface">
+          {tab.isHome && <HomePage key={tab.id} tabId={tab.id} privacy={state.privacy} />}
+          {tab.error && <ErrorPage tab={tab} error={tab.error} />}
+        </main>
+        {privacyOpen && (
+          <PrivacyPanel tab={tab} privacy={state.privacy} onClose={() => setPrivacyOpen(false)} />
+        )}
+      </div>
     </div>
   )
 }
